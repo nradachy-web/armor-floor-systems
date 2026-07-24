@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { site } from "@/lib/site";
+import { CONVERSIONS, reportConversion } from "@/lib/gtag";
 
 const projectTypes = [
   "Garage",
@@ -40,6 +41,7 @@ export function EstimateForm() {
       });
       const json = await res.json();
       if (json.success) {
+        reportConversion(CONVERSIONS.formLead);
         setStatus("ok");
         form.reset();
       } else {

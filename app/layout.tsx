@@ -3,7 +3,9 @@ import { Archivo, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { ConversionTracking } from "@/components/ConversionTracking";
 import { site } from "@/lib/site";
+import { GOOGLE_ADS_ID } from "@/lib/gtag";
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -61,6 +63,13 @@ export default function RootLayout({
             __html: "document.documentElement.classList.add('js')",
           }}
         />
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${GOOGLE_ADS_ID}');`,
+          }}
+        />
+        <ConversionTracking />
         <Header />
         <main>{children}</main>
         <Footer />
