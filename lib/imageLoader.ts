@@ -1,6 +1,6 @@
 /** Custom next/image loader for static export on GitHub Pages. Keep basePath in
  *  sync with next.config.ts and lib/asset.ts. Set to "" when serving at domain root. */
-const basePath = "/armor-floor-systems";
+const basePath = "";
 
 export default function imageLoader({ src }: { src: string }): string {
   if (/^https?:\/\//.test(src)) return src;

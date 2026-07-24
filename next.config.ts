@@ -2,11 +2,10 @@ import type { NextConfig } from "next";
 
 /**
  * Armor Floors Systems — static export for GitHub Pages.
- * Served as a project page at /armor-floor-systems for preview, so basePath matches.
- * At domain cutover to armorfloorsystems.com (root), set basePath to "" here and in
- * lib/imageLoader.ts + lib/asset.ts, and add public/CNAME.
+ * Serving at domain root (armorfloorsystems.com) since cutover; basePath must stay ""
+ * here and in lib/imageLoader.ts + lib/asset.ts, with public/CNAME present.
  */
-const repoBase = "/armor-floor-systems";
+const repoBase = "";
 
 const nextConfig: NextConfig = {
   output: "export",
