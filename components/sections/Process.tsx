@@ -2,9 +2,9 @@ import Image from "next/image";
 import { Reveal } from "@/components/ui/Reveal";
 
 const steps = [
-  { n: "01", t: "Grind & Prep", d: "We diamond-grind the slab to a clean, open profile so the coating actually bonds — no shortcuts, no peeling later." },
+  { n: "01", t: "Grind & Prep", d: "We diamond-grind the slab to a clean, open profile so the coating actually bonds. No shortcuts, no peeling later." },
   { n: "02", t: "Repair & Level", d: "Cracks patched, spalls filled, low spots leveled. Most great floors are won here, before any color goes down." },
-  { n: "03", t: "Build the System", d: "Base coat, your flake or metallic broadcast, and a high-build body — laid down tight, edge to edge." },
+  { n: "03", t: "Build the System", d: "Base coat, your flake or metallic broadcast, and a high-build body, laid down tight, edge to edge." },
   { n: "04", t: "Seal & Cure", d: "A clear topcoat locks it in for years of easy-clean, hot-tire-proof, water-proof service." },
 ];
 
@@ -33,7 +33,7 @@ export function Process() {
             <span className="bg-armor/12 border border-armor/30 text-armor px-3 py-1.5 font-[family-name:var(--font-mono)] text-[0.74rem] uppercase tracking-wide">
               0% financing
             </span>
-            <span className="body text-steel-400">Spread the cost — ask us about plans.</span>
+            <span className="body text-steel-400">Spread the cost. Ask us about plans.</span>
           </p>
         </div>
 

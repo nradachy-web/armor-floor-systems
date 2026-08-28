@@ -15,7 +15,7 @@ export function Logo({
   const word = variant === "light" ? "#f4f5f6" : "#14161a";
   const sub = variant === "light" ? "#969ca3" : "#686d74";
   return (
-    <Link href="/" aria-label="Armor Floors Systems — home" className={`group inline-flex items-center gap-3 ${className}`}>
+    <Link href="/" aria-label="Armor Floors Systems home" className={`group inline-flex items-center gap-3 ${className}`}>
       <svg width="34" height="34" viewBox="0 0 32 32" fill="none" aria-hidden="true" className="shrink-0">
         <path
           d="M16 1.5l12 4.2v8.1c0 7.6-5.1 12.4-12 14.7C9.1 26.2 4 21.4 4 13.8V5.7L16 1.5z"

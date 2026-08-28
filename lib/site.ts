@@ -18,7 +18,7 @@ export const site = {
   // Service-area business; no public street address published (client to confirm).
   cityLine: "Grand Rapids · Rockford, MI",
   region: "West & Central Michigan",
-  hours: "Mon–Fri 8:00a–5:00p",
+  hours: "Mon-Fri 8:00a-5:00p",
   founded: 2019,
   domain: "armorfloorsystems.com",
   social: {
@@ -61,7 +61,7 @@ export const services: Service[] = [
     name: "Epoxy Floor Coatings",
     short: "Color flake, metallic & solid color",
     blurb:
-      "Seamless, ultra-durable epoxy systems for garages, basements, and commercial floors — in flake, metallic, or solid-color finishes.",
+      "Seamless, ultra-durable epoxy systems for garages, basements, and commercial floors in flake, metallic, or solid-color finishes.",
     bullets: ["Decorative color flake", "Marbled metallic", "Solid color high-build"],
     photo: "/photos/metallic-orange-hero.jpg",
     detail:
@@ -73,7 +73,7 @@ export const services: Service[] = [
     name: "Garage Floor Coatings",
     short: "Fast-cure polyaspartic & polyurea",
     blurb:
-      "UV-stable polyaspartic and polyurea coatings — tougher, more abrasion-resistant, and often installed in a single day.",
+      "UV-stable polyaspartic and polyurea coatings: tougher, more abrasion-resistant, and often installed in a single day.",
     bullets: ["1-day installs", "UV-stable, won't yellow", "Hot-tire & chemical resistant"],
     photo: "/photos/garage-flake-1.jpg",
     detail:
@@ -85,7 +85,7 @@ export const services: Service[] = [
     name: "Concrete Polishing",
     short: "Ground & refined to a low-maintenance shine",
     blurb:
-      "Mechanically ground and refined bare concrete — a hard, glossy, dust-free surface built for high-traffic commercial and retail floors.",
+      "Mechanically ground and refined bare concrete: a hard, glossy, dust-free surface built for high-traffic commercial and retail floors.",
     bullets: ["Retail & warehouse ready", "Dust-free & low maintenance", "Grind, hone, polish"],
     photo: "/photos/polished-concrete-1.jpg",
     detail:
@@ -101,7 +101,7 @@ export const services: Service[] = [
     bullets: ["Food-safe systems", "Chemical & thermal-shock rated", "Urethane cement options"],
     photo: "/photos/chemical-resistant-1.jpg",
     detail:
-      "When a floor faces caustics, acids, hot wash-downs, or constant moisture, a standard coating won't last. We spec chemical-resistant and urethane-cement systems engineered for food-processing plants, chemical facilities, and heavy industrial use — sealed, sanitary, and built to take abuse.",
+      "When a floor faces caustics, acids, hot wash-downs, or constant moisture, a standard coating won't last. We spec chemical-resistant and urethane-cement systems engineered for food-processing plants, chemical facilities, and heavy industrial use. Sealed, sanitary, and built to take abuse.",
     forSpaces: ["Food processing", "Industrial", "Medical", "Wash-down areas"],
   },
   {
@@ -109,7 +109,7 @@ export const services: Service[] = [
     name: "Concrete Repair & Resurfacing",
     short: "Patching, leveling, patios & ramps",
     blurb:
-      "Crack repair, self-leveling, and full resurfacing of tired slabs — patios, steps, ramps, and basements brought back to life.",
+      "Crack repair, self-leveling, and full resurfacing of tired slabs: patios, steps, ramps, and basements brought back to life.",
     bullets: ["Crack & spall repair", "Self-leveling underlayment", "Patios, ramps & steps"],
     photo: "/photos/concrete-restain-1.jpg",
     detail:
@@ -126,7 +126,7 @@ export const finishes = [
   },
   {
     name: "Metallic",
-    desc: "Pigmented resin troweled into marbled, swirling, high-gloss effects. No two floors are ever the same — a true showpiece.",
+    desc: "Pigmented resin troweled into marbled, swirling, high-gloss effects. No two floors are ever the same. A true showpiece.",
     photo: "/photos/metallic-orange-hero.jpg",
   },
   {
@@ -178,7 +178,7 @@ export const reviews: Review[] = [
     name: "Fred Clowney",
     project: "Historic Grand Rapids basement",
     text:
-      "Armor transformed a beat-up, 115-year-old basement floor in a Heritage Hill house into a thing of beauty — a deep red surface that took grinding, two coats of epoxy, and a urethane top coat.",
+      "Armor transformed a beat-up, 115-year-old basement floor in a Heritage Hill house into a thing of beauty: a deep red surface that took grinding, two coats of epoxy, and a urethane top coat.",
   },
 ];
 
@@ -198,7 +198,7 @@ export const serviceArea = {
     "Traverse City",
   ],
   blurb:
-    "Based in the Rockford / Grand Rapids area and serving West and Central Michigan — five counties and counting.",
+    "Based in the Rockford / Grand Rapids area and serving West and Central Michigan. Five counties and counting.",
 };
 
 export const nav = [

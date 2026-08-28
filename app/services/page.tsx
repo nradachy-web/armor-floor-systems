@@ -7,7 +7,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { services } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Floor Coating Services — Epoxy, Garage & Polished Concrete",
+  title: "Floor Coating Services: Epoxy, Garage & Polished Concrete",
   description:
     "Epoxy floor coatings, polyaspartic garage floors, concrete polishing, chemical-resistant systems, and concrete repair across Grand Rapids and West Michigan. Family-owned, 5.0 on Google.",
 };

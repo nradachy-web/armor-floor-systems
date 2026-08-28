@@ -28,7 +28,7 @@ const jbmono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(`https://${site.domain}`),
   title: {
-    default: "Armor Floors Systems | Epoxy & Concrete Floor Coatings — Grand Rapids, MI",
+    default: "Armor Floors Systems | Epoxy & Concrete Floor Coatings in Grand Rapids, MI",
     template: "%s | Armor Floors Systems",
   },
   description:
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     "Armor Floors Systems",
   ],
   openGraph: {
-    title: "Armor Floors Systems — Epoxy & Concrete Floor Coatings",
+    title: "Armor Floors Systems | Epoxy & Concrete Floor Coatings",
     description:
       "Floors built like armor. Epoxy, garage coatings, and polished concrete across West Michigan.",
     type: "website",

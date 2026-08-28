@@ -46,7 +46,7 @@ export async function generateMetadata({
   const service = services.find((s) => s.slug === slug);
   if (!service) return { title: "Service not found" };
   return {
-    title: `${service.name} — Grand Rapids & West Michigan`,
+    title: `${service.name} in Grand Rapids & West Michigan`,
     description: service.blurb,
   };
 }

@@ -5,7 +5,7 @@ import { Stars } from "@/components/ui/Stars";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Get a Free Estimate — Epoxy & Concrete Floor Coatings",
+  title: "Get a Free Estimate for Epoxy & Concrete Floor Coatings",
   description:
     "Request a free, no-pressure floor coating estimate from Armor Floors Systems. Garage, basement, commercial, patio and polished concrete floors across West Michigan. 0% financing available.",
 };

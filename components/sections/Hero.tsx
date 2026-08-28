@@ -35,7 +35,7 @@ export function Hero() {
 
           <p className="lead text-steel-200 mt-7 max-w-xl">
             Garage, basement, and commercial floor coatings across Grand Rapids and West
-            Michigan — ground down, built up, and sealed to outlast the building.
+            Michigan. Ground down, built up, and sealed to outlast the building.
           </p>
 
           <div className="flex flex-wrap items-center gap-4 mt-9">

@@ -6,7 +6,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { stats, site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "About — Family-Owned Floor Crew in West Michigan",
+  title: "About Our Family-Owned Floor Crew in West Michigan",
   description:
     "Armor Floors Systems is a family-owned floor coating company serving West Michigan since 2019. Led by Omar and his crew, 500+ floors completed, A+ BBB, 5.0 on Google.",
 };

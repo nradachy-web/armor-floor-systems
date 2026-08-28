@@ -4,7 +4,7 @@ import { GalleryGrid } from "@/components/sections/GalleryGrid";
 import { CTA } from "@/components/sections/CTA";
 
 export const metadata: Metadata = {
-  title: "Project Gallery — Epoxy, Metallic & Polished Concrete Floors",
+  title: "Project Gallery: Epoxy, Metallic & Polished Concrete Floors",
   description:
     "Real Armor Floors Systems projects across West Michigan: metallic and color-flake epoxy, polished concrete, garage coatings, and industrial floors. Filter by finish.",
 };

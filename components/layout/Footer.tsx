@@ -65,7 +65,7 @@ export function Footer() {
 
         <div className="mt-14 pt-7 border-t border-line flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <p className="small text-steel-500">
-            © {site.founded}–2026 {site.name}. All rights reserved.
+            © {site.founded}-2026 {site.name}. All rights reserved.
           </p>
           <a
             href="https://modernapexstrategies.com"

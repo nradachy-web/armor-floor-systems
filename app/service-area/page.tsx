@@ -5,7 +5,7 @@ import { CTA } from "@/components/sections/CTA";
 import { Reveal } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
-  title: "Service Area — Grand Rapids & West Michigan Floor Coatings",
+  title: "Service Area: Grand Rapids & West Michigan Floor Coatings",
   description:
     "Armor Floors Systems installs epoxy, garage, and polished concrete floors across Grand Rapids, Rockford, Belmont, Comstock Park, Muskegon, Holland, and Central Michigan.",
 };
