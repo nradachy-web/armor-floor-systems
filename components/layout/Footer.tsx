@@ -67,9 +67,14 @@ export function Footer() {
           <p className="small text-steel-500">
             © {site.founded}–2026 {site.name}. All rights reserved.
           </p>
-          <p className="font-[family-name:var(--font-mono)] text-[0.72rem] text-steel-600">
-            Built by Modern Apex Strategies
-          </p>
+          <a
+            href="https://modernapexstrategies.com"
+            target="_blank"
+            rel="noopener"
+            className="font-[family-name:var(--font-mono)] text-[0.72rem] text-steel-600 hover:text-steel-300 transition-colors"
+          >
+            Website &amp; marketing by Modern Apex Strategies
+          </a>
         </div>
       </div>
     </footer>
