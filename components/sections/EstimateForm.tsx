@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { site } from "@/lib/site";
-import { CONVERSIONS, reportConversion } from "@/lib/gtag";
+import { CONVERSIONS, copyToLedger, isTestVisit, reportConversion } from "@/lib/gtag";
 
 const projectTypes = [
   "Garage",
@@ -33,6 +33,24 @@ export function EstimateForm() {
       from_name: "Armor Floors Systems Website",
     };
     fd.forEach((v, k) => (payload[k] = String(v)));
+
+    // Ledger copy for the Modern Apex portal, built before the form resets. It posts whatever
+    // Web3Forms answers, so every submission is on record even if the email lane fails.
+    const details = [
+      payload.city && `City: ${payload.city}`,
+      payload.project_type && `Project: ${payload.project_type}`,
+      payload.square_footage && `Square footage: ${payload.square_footage}`,
+      payload.message && `Message: ${payload.message}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+    const ledgerFields = {
+      name: payload.name ?? "",
+      email: payload.email ?? "",
+      phone: payload.phone ?? "",
+      message: details,
+    };
+
     try {
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
@@ -41,7 +59,7 @@ export function EstimateForm() {
       });
       const json = await res.json();
       if (json.success) {
-        reportConversion(CONVERSIONS.formLead);
+        if (!isTestVisit()) reportConversion(CONVERSIONS.formLead);
         setStatus("ok");
         form.reset();
       } else {
@@ -50,6 +68,7 @@ export function EstimateForm() {
     } catch {
       setStatus("error");
     }
+    copyToLedger(ledgerFields);
   }
 
   if (status === "ok") {

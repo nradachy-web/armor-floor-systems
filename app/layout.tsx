@@ -5,7 +5,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ConversionTracking } from "@/components/ConversionTracking";
 import { site } from "@/lib/site";
-import { GOOGLE_ADS_ID } from "@/lib/gtag";
+import { APEX_FORM_TOKEN, GOOGLE_ADS_ID } from "@/lib/gtag";
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -69,6 +69,8 @@ export default function RootLayout({
             __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${GOOGLE_ADS_ID}');`,
           }}
         />
+        {/* Modern Apex attribution: keeps the ad click id with each estimate request in the lead ledger. */}
+        <script async src="/apex-attribution.js" data-token={APEX_FORM_TOKEN} />
         <ConversionTracking />
         <Header />
         <main>{children}</main>
