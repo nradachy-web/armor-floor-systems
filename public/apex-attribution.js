@@ -21,6 +21,20 @@
  *      never counted as a lead).
  *   4. Sends at most one heartbeat per session: token, page, and whether a
  *      click id was present. No PII, ever, on that lane.
+ *   5. Sales pitch screen (2026-12-18). AI outreach agents fill estimate
+ *      forms like a person would, so a honeypot never sees them; the message
+ *      gives them away. window.apexAttribution.hold(fields) reads the name
+ *      and message with the same rules the portal uses and, for a pitch,
+ *      hands it to the portal, which stores it as not the client's lead and
+ *      emails it to Modern Apex only, marked "[Held: sales pitch]". The site
+ *      then sends nothing else, so the pitch never reaches the client's
+ *      inbox and never fires a conversion. hold() answers true only when the
+ *      portal confirmed both the row and that email; anything else (not a
+ *      pitch, portal unreachable, no answer in 8 seconds) answers false and
+ *      the site sends the form the normal way. It fails open: a real
+ *      customer is never dropped.
+ *
+ * VERSION 2026-12-18
  *
  * INSTALL
  *   <script src="/apex-attribution.js" data-token="YOUR_FORM_TOKEN"></script>
@@ -30,17 +44,37 @@
  *   data-endpoint  optional. Defaults to
  *                  https://app.modernapexstrategies.com/api/lead-intake
  *
- * FORM WIRING (from the site's submit handler, non-blocking)
- *   window.apexAttribution.attach({   // returns Promise<boolean>, see submit()
- *     name: "...", email: "...", phone: "...", message: "...",
- *     isTest: true   // rollout verification only; omit in production
- *   });
+ * FORM WIRING (from the site's submit handler)
+ *   var fields = { name: "...", email: "...", phone: "...", message: "..." };
+ *   // isTest: true on fields is for rollout verification only.
+ *
+ *   // FIRST, before the normal send. A held pitch ends the submit here:
+ *   // show the usual thank-you, send nothing to Web3Forms, fire no
+ *   // conversion event and do not call attach().
+ *   if (window.apexAttribution && window.apexAttribution.hold &&
+ *       (await window.apexAttribution.hold(fields))) {
+ *     showThankYou();
+ *     return;
+ *   }
+ *
+ *   // ...the site's normal form send (Web3Forms and so on), unchanged...
+ *
+ *   // AFTER the normal send succeeded, non-blocking:
+ *   window.apexAttribution.attach(fields);   // Promise<boolean>, see submit()
+ *
+ * Give hold() and attach() the SAME name and message strings, so the site and
+ * the portal read the same text.
  *
  * Payloads post as text/plain so the browser never needs a CORS preflight.
  * ES2017, no dependencies, one global (window.apexAttribution).
  * ========================================================================== */
 (function () {
   "use strict";
+
+  var VERSION = "2026-12-18";
+  // How long hold() waits for the portal before the site sends the form the
+  // normal way instead.
+  var HOLD_TIMEOUT_MS = 8000;
 
   var script =
     document.currentScript ||
@@ -301,6 +335,7 @@
                 return {
                   ok: true,
                   forwarded: typeof j.forwarded === "boolean" ? j.forwarded : undefined,
+                  held: j.held === true,
                 };
               })
               .catch(function () {
@@ -362,6 +397,74 @@
     true
   );
 
+  // ── Sales pitch screen ────────────────────────────────────────────────────
+  // The rules between the markers are GENERATED from src/lib/lead-screen.ts in
+  // modern-apex-web by scripts/build-site-lead-screen.ts. Never edit them
+  // here: change the rule there, run the script, then vendor this file again.
+  // Each rule: [id, field (0 name and message, 1 name only), weight, group,
+  // pattern]. Rules that share a group count once, at the highest weight.
+  // lead-screen:begin
+  var PITCH_THRESHOLD = 2;
+  var PITCH_RULES = [
+    ["not_a_request", 0, 2, null, /\b(?:not|isn['\u2019]?t|is not) (?:a|an) (?:service |customer |job |sales )?(?:request|inquiry|enquiry|pitch)\b/i],
+    ["contact_form_apology", 0, 2, null, /\b(?:sorry|apologi[sz]e|excuse)\b[^.!?]{0,40}\b(?:contact|website|web) form\b/i],
+    ["note_for_owner", 0, 2, null, /\b(?:question|note|message) for (?:the )?(?:business )?owner\b/i],
+    ["built_for_you", 0, 2, null, /\b(?:built|made|created|designed|put together|mocked up)\b[^.!?]{0,40}\b(?:website|web site|landing page|page|demo|preview|ad|agent|receptionist|mock-?up)\b[^.!?]{0,40}\bfor (?:you|your (?:business|company|team))\b/i],
+    ["ai_product", 0, 2, null, /\b(?:ai|a\.i\.) (?:receptionist|agent|assistant|voice|chatbot|system|tool|phone|labs|sales rep|employee|caller|setter)\b|\bchatbot\b/i],
+    ["your_business", 0, 1, "weak", /\byour (?:business|company|website|web site|google (?:business )?(?:profile|listing)|listing|online (?:presence|reputation)|callers|visitors|competitors|brand|marketing|rankings?)\b/i],
+    ["hi_team", 0, 1, "weak", /(?:^|\n|: )(?:hi|hello|hey|dear)\b[^\n,.!?]{0,70}\bteam\b/i],
+    ["came_across", 0, 1, "weak", /\b(?:i|we) (?:came across|stumbled (?:on|upon|across)|was looking at|were looking at|had a look at|ran a (?:live |quick )?search)\b/i],
+    ["intro", 0, 1, "weak", /\b(?:i['\u2019]m|i am|this is|my name is) [a-z]+(?: [a-z]+)? (?:from|with|at|over at|here at) [a-z0-9]/i],
+    ["send_it_over", 0, 1, null, /\b(?:permission to send|ok(?:ay)? (?:if|to) (?:i )?send (?:it|this|you)|can i send you (?:the|a|my) (?:link|video|demo|preview|mock-?up|proposal)|ready to (?:run|go live|launch))\b/i],
+    ["call_ask", 0, 1, null, /\b(?:worth (?:a|your) (?:quick |short )?(?:call|chat|conversation|look|few minutes|minute|time)|open to (?:a |an )?(?:quick |short )?(?:call|chat|conversation|idea)|(?:book|schedule|set up) (?:a |an )?(?:quick |short )?(?:demo|meeting|discovery call|strategy call|zoom)|reply (?:yes|with (?:a )?yes))\b/i],
+    ["free_thing", 0, 1, null, /\bfree (?:\w+ ){0,2}(?:demo|trial|audit|report|ad|ads|website|preview|mock-?up|analysis|seo|listing)\b/i],
+    ["we_help", 0, 1, null, /\b(?:we|i) (?:help|work with|partner with) (?:\w+ ){0,3}(?:businesses|business owners|owners|companies|contractors|landscapers|plumbers|detailers|brands|shops)\b/i],
+    ["i_built", 0, 1, null, /\b(?:i|we)(?:['\u2019]ve| have)? (?:just |already )?(?:put together|built|made|created|designed|mocked up|spent [^.!?]{0,30}making)\b[^.!?]{0,60}\b(?:website|web site|landing page|ad|ads|demo|preview|mock-?up|ai agent|receptionist|version of your)\b/i],
+    ["video_pitch", 0, 1, null, /\b(?:recorded|made|put together) (?:a |you a )?(?:quick |short |personal(?:i[sz]ed)? )?(?:video|loom) (?:explaining|showing|for you|for your)\b/i],
+    ["follow_up_pitch", 0, 1, null, /\b(?:it['\u2019]s [a-z]+ again|sent (?:you )?a note through your|did you (?:see|get) (?:it|my (?:note|message)))\b/i],
+    ["no_cost", 0, 1, null, /\b(?:no (?:cost|obligation|strings attached|upfront)|try it (?:free )?for \d+ days|\d+[- ]day (?:free )?trial|cancel (?:at )?any ?time|a month and you can cancel)\b/i],
+    ["crew_out", 0, 1, null, /\b(?:when|while) (?:your|the) (?:whole )?(?:crew|team|plumbers|techs?|guys|staff) (?:is|are) (?:all )?(?:out|busy)\b|\bout on (?:a )?(?:jobs?|calls?)\b/i],
+    ["vendor_intro", 0, 1, null, /\b(?:introduce (?:our|my|myself|you to)|we (?:make|manufacture|supply|distribute) [a-z]|our (?:free )?(?:\w+ ){0,2}(?:pages?|platform|app|software|tool|network) (?:let|lets|help|helps|puts?|gets?)\b)/i],
+    ["seo", 0, 1, null, /\b(?:seo|search engine optimi[sz]ation|backlinks?|keywords?|first page of google|page one of google|google maps (?:ranking|results)|rank(?:ing|ed)? (?:higher|first|#\s?\d+|number one|on (?:page|google))|spot #\s?\d+|show up first|seen first|in front of (?:people|customers|buyers) (?:already )?searching|searching for what you (?:sell|offer))\b/i],
+    ["web_design", 0, 1, null, /\b(?:web ?(?:site )?(?:design|redesign|developer|development|refresh)|redesign (?:and refresh )?(?:your|their) (?:web)?sites?|look and feel|phone[- ]friendly|mobile[- ]friendly|phone-first|new version of your|(?:a|your) new website)\b/i],
+    ["phone_answering", 0, 1, null, /\b(?:receptionist|answering service|never miss (?:a|another) call|losing (?:calls|jobs|customers)|calls? to voicemail|who answers the (?:phone|next call)|answer the phone out on a job|discount (?:with a deadline|that runs out)|text them a (?:discount|coupon))\b/i],
+    ["growth", 0, 1, null, /\b(?:digital (?:marketing|growth|agency)|marketing (?:agency|services|company|partner)|growth partner|lead gen(?:eration)?|(?:more|new|qualified|exclusive) (?:leads|calls|jobs|clients)|social media (?:management|marketing)|reddit|your banner)\b/i],
+    ["reviews", 0, 1, null, /\b(?:(?:boost|increase|grow|get you more) (?:your )?(?:google )?(?:reviews|ratings?|stars)|reviews? (?:management|boost)|(?:only (?:has|have)|(?:has|have) only) \d+ reviews)\b/i],
+    ["money_offer", 0, 2, null, /\b(?:working capital|business (?:funding|loans?|line of credit)|family office|synergy|no equity|bank hoops|merchant (?:services|processing)|credit card processing)\b/i],
+    ["money", 0, 1, null, /\bprivate (?:group|equity|investors?|credit)\b/i],
+    ["investor_pitch", 0, 2, null, /\b(?:backing|invest(?:ing)? in|fund(?:ing)?) (?:\w+ ){0,3}(?:contractors|businesses|companies|owners|operators)\b|\bback [^.!?]{0,40}\bprivately\b/i],
+    ["admin_help", 0, 1, null, /\b(?:virtual (?:assistant|team|hand)|trained va|crm|automat(?:e|ing) (?:parts of )?your|admin(?:istrative)? (?:work|tasks|help)|paperwork)\b/i],
+    ["listing_scam", 0, 2, null, /\b(?:claim your (?:free )?(?:listing|profile|page)|listing on [a-z0-9-]+\.(?:com|net|org|io|co)|business award|award (?:candidate|winner|nominee)|requesting (?:landscapers|plumbers|contractors|pros) to quote|per accepted hour|first-person video)\b/i],
+    ["link", 0, 1, "weak", /(?:https?:\/\/|www\.)[a-z0-9]|(?:^|[\s(])[a-z0-9-]{2,}\.(?:com|net|io|co|ai|pro|org|site)\b/i],
+    ["business_name", 1, 1, null, /\b(?:marketing|media|digital|seo|promotions?|sites|solutions|agency|studio|labs?|consulting|software|systems|growth|leads|web|team)\b/i],
+  ];
+  // lead-screen:end
+
+  // Mirrors screenLead() in src/lib/lead-screen.ts. Pure, never throws.
+  function screenPitch(name, message) {
+    var n = String(name || "").slice(0, 400);
+    var text = n + "\n" + String(message || "").slice(0, 4000);
+    var hits = [];
+    var groupBest = {};
+    var score = 0;
+    for (var i = 0; i < PITCH_RULES.length; i++) {
+      var rule = PITCH_RULES[i];
+      var subject = rule[1] === 1 ? n : text;
+      if (!subject || !rule[4].test(subject)) continue;
+      hits.push(rule[0]);
+      if (rule[3]) {
+        var prev = groupBest[rule[3]] || 0;
+        if (rule[2] > prev) {
+          score += rule[2] - prev;
+          groupBest[rule[3]] = rule[2];
+        }
+      } else {
+        score += rule[2];
+      }
+    }
+    return { held: score >= PITCH_THRESHOLD, score: score, hits: hits };
+  }
+
   // ── Public API ────────────────────────────────────────────────────────────
   function cleanFields(fields) {
     fields = fields || {};
@@ -374,6 +477,59 @@
   }
 
   window.apexAttribution = {
+    /** The VERSION line at the top of this file. */
+    version: VERSION,
+    /**
+     * Would the sales pitch screen hold this submission? Reads name and
+     * message only. Returns { held, score, hits }; never throws. For a site
+     * that wants the verdict without the hand-off; most sites call hold().
+     */
+    screen: function (fields) {
+      try {
+        var f = cleanFields(fields);
+        return screenPitch(f.name, f.message);
+      } catch (e) {
+        /* a screen failure must read as "not a pitch" */
+      }
+      return { held: false, score: 0, hits: [] };
+    },
+    /**
+     * Call FIRST in the submit handler, before the normal form send. Resolves
+     * true when the submission is a sales pitch AND the portal confirmed it
+     * stored the row and emailed it to Modern Apex. On true the site shows
+     * its usual thank-you and sends nothing else: no Web3Forms, no
+     * conversion event, no attach(). Resolves false in every other case (not
+     * a pitch, no fetch, portal error, no answer in HOLD_TIMEOUT_MS), and the
+     * site carries on exactly as before. Never rejects.
+     * fields: { name, email, phone, message, isTest }
+     */
+    hold: function (fields) {
+      var no = window.Promise ? Promise.resolve(false) : undefined;
+      try {
+        // Without fetch the portal's answer cannot be read, so nothing can
+        // be confirmed and nothing is held.
+        if (!window.Promise || !window.fetch) return no;
+        var f = cleanFields(fields);
+        if (!screenPitch(f.name, f.message).held) return no;
+        var payload = leadPayload("form", f, !!fields && fields.isTest === true);
+        // Tells the portal the client never received this one, so the agency
+        // copy is the only copy and must go out whatever the portal's own
+        // rules say.
+        payload.siteHeld = true;
+        var confirmed = sendViaFetch(payload).then(function (r) {
+          return !!(r && r.ok && r.held === true && r.forwarded === true);
+        });
+        var gaveUp = new Promise(function (resolve) {
+          setTimeout(function () {
+            resolve(false);
+          }, HOLD_TIMEOUT_MS);
+        });
+        return Promise.race([confirmed, gaveUp]);
+      } catch (e) {
+        /* swallowed by contract: the site sends the form the normal way */
+      }
+      return no;
+    },
     /**
      * Post one form submission to the lead ledger. Call it from the site's
      * own submit handler AFTER the normal form path; it never blocks, never

@@ -2,7 +2,13 @@
 
 import { useState } from "react";
 import { site } from "@/lib/site";
-import { CONVERSIONS, copyToLedger, isTestVisit, reportConversion } from "@/lib/gtag";
+import {
+  CONVERSIONS,
+  copyToLedger,
+  heldAsSalesPitch,
+  isTestVisit,
+  reportConversion,
+} from "@/lib/gtag";
 
 const projectTypes = [
   "Garage",
@@ -50,6 +56,14 @@ export function EstimateForm() {
       phone: payload.phone ?? "",
       message: details,
     };
+
+    // A vendor pitch stops here: the portal has it for Modern Apex to review, and nothing goes
+    // to the business inbox or to Google Ads. The sender sees the same thank-you as anyone.
+    if (await heldAsSalesPitch(ledgerFields)) {
+      setStatus("ok");
+      form.reset();
+      return;
+    }
 
     try {
       const res = await fetch("https://api.web3forms.com/submit", {
