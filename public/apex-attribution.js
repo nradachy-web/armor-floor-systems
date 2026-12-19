@@ -34,7 +34,7 @@
  *      the site sends the form the normal way. It fails open: a real
  *      customer is never dropped.
  *
- * VERSION 2026-12-18
+ * VERSION 2026-12-18b
  *
  * INSTALL
  *   <script src="/apex-attribution.js" data-token="YOUR_FORM_TOKEN"></script>
@@ -71,7 +71,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "2026-12-18";
+  var VERSION = "2026-12-18b";
   // How long hold() waits for the portal before the site sends the form the
   // normal way instead.
   var HOLD_TIMEOUT_MS = 8000;
@@ -409,32 +409,38 @@
     ["not_a_request", 0, 2, null, /\b(?:not|isn['\u2019]?t|is not) (?:a|an) (?:service |customer |job |sales )?(?:request|inquiry|enquiry|pitch)\b/i],
     ["contact_form_apology", 0, 2, null, /\b(?:sorry|apologi[sz]e|excuse)\b[^.!?]{0,40}\b(?:contact|website|web) form\b/i],
     ["note_for_owner", 0, 2, null, /\b(?:question|note|message) for (?:the )?(?:business )?owner\b/i],
-    ["built_for_you", 0, 2, null, /\b(?:built|made|created|designed|put together|mocked up)\b[^.!?]{0,40}\b(?:website|web site|landing page|page|demo|preview|ad|agent|receptionist|mock-?up)\b[^.!?]{0,40}\bfor (?:you|your (?:business|company|team))\b/i],
+    ["built_for_you", 0, 2, null, /\b(?:built|made|created|designed|put together|mocked up)\b[^.!?]{0,40}\b(?:website|web site|landing page|page|demo|preview|ad|agent|receptionist|mock-?up|tool|app|bot)\b[^.!?]{0,40}\bfor (?:you|your (?:business|company|team))\b/i],
     ["ai_product", 0, 2, null, /\b(?:ai|a\.i\.) (?:receptionist|agent|assistant|voice|chatbot|system|tool|phone|labs|sales rep|employee|caller|setter)\b|\bchatbot\b/i],
+    ["opt_out", 0, 2, null, /\b(?:reply|respond)(?: back)?(?: with)? ["'\u201c\u2018]?stop\b(?! (?:by|in|at|over))|\bstop["'\u201d\u2019]? to (?:opt[- ]?out|unsubscribe|be removed)\b|\boptout\b/i],
     ["your_business", 0, 1, "weak", /\byour (?:business|company|website|web site|google (?:business )?(?:profile|listing)|listing|online (?:presence|reputation)|callers|visitors|competitors|brand|marketing|rankings?)\b/i],
     ["hi_team", 0, 1, "weak", /(?:^|\n|: )(?:hi|hello|hey|dear)\b[^\n,.!?]{0,70}\bteam\b/i],
     ["came_across", 0, 1, "weak", /\b(?:i|we) (?:came across|stumbled (?:on|upon|across)|was looking at|were looking at|had a look at|ran a (?:live |quick )?search)\b/i],
     ["intro", 0, 1, "weak", /\b(?:i['\u2019]m|i am|this is|my name is) [a-z]+(?: [a-z]+)? (?:from|with|at|over at|here at) [a-z0-9]/i],
-    ["send_it_over", 0, 1, null, /\b(?:permission to send|ok(?:ay)? (?:if|to) (?:i )?send (?:it|this|you)|can i send you (?:the|a|my) (?:link|video|demo|preview|mock-?up|proposal)|ready to (?:run|go live|launch))\b/i],
-    ["call_ask", 0, 1, null, /\b(?:worth (?:a|your) (?:quick |short )?(?:call|chat|conversation|look|few minutes|minute|time)|open to (?:a |an )?(?:quick |short )?(?:call|chat|conversation|idea)|(?:book|schedule|set up) (?:a |an )?(?:quick |short )?(?:demo|meeting|discovery call|strategy call|zoom)|reply (?:yes|with (?:a )?yes))\b/i],
+    ["send_it_over", 0, 1, null, /\b(?:permission to send|ok(?:ay)? (?:if|to) (?:i )?sen[dt] (?:it|this|you)|can i send you (?:the|a|my) (?:link|video|demo|preview|mock-?up|proposal)|ready to (?:run|go live|launch))\b/i],
+    ["call_ask", 0, 1, null, /\b(?:worth (?:a|your) (?:quick |short )?(?:call|chat|conversation|look|few minutes|minute|time)|open to (?:a |an )?(?:quick |short )?(?:call|chat|conversation|idea)|(?:book|schedule|set up) (?:a |an )?(?:quick |short )?(?:demo|meeting|discovery call|strategy call|zoom)|book (?:a )?time (?:with me|on my calendar|to chat)|introductory (?:conversation|call|chat|meeting)|calendly\.com|(?:reply|respond|write)(?: back)?(?: with)?(?: a)? ["'\u201c\u2018]?yes)\b/i],
     ["free_thing", 0, 1, null, /\bfree (?:\w+ ){0,2}(?:demo|trial|audit|report|ad|ads|website|preview|mock-?up|analysis|seo|listing)\b/i],
-    ["we_help", 0, 1, null, /\b(?:we|i) (?:help|work with|partner with) (?:\w+ ){0,3}(?:businesses|business owners|owners|companies|contractors|landscapers|plumbers|detailers|brands|shops)\b/i],
-    ["i_built", 0, 1, null, /\b(?:i|we)(?:['\u2019]ve| have)? (?:just |already )?(?:put together|built|made|created|designed|mocked up|spent [^.!?]{0,30}making)\b[^.!?]{0,60}\b(?:website|web site|landing page|ad|ads|demo|preview|mock-?up|ai agent|receptionist|version of your)\b/i],
-    ["video_pitch", 0, 1, null, /\b(?:recorded|made|put together) (?:a |you a )?(?:quick |short |personal(?:i[sz]ed)? )?(?:video|loom) (?:explaining|showing|for you|for your)\b/i],
-    ["follow_up_pitch", 0, 1, null, /\b(?:it['\u2019]s [a-z]+ again|sent (?:you )?a note through your|did you (?:see|get) (?:it|my (?:note|message)))\b/i],
-    ["no_cost", 0, 1, null, /\b(?:no (?:cost|obligation|strings attached|upfront)|try it (?:free )?for \d+ days|\d+[- ]day (?:free )?trial|cancel (?:at )?any ?time|a month and you can cancel)\b/i],
+    ["we_help", 0, 1, null, /\b(?:we|i) (?:help|work with|partner with) (?:\w+ ){0,3}(?:businesses|business owners|owners|companies|contractors|landscapers|plumbers|detailers|brands|shops|realtors|property managers|builders|roofers|electricians|restaurants|dealers|dealerships|firms)\b/i],
+    ["i_built", 0, 1, null, /\b(?:i|we)(?:['\u2019]ve| have)? (?:just |already )?(?:put together|built|made|created|designed|mocked up|spent [^.!?]{0,30}making)\b[^.!?]{0,60}\b(?:website|web site|landing page|ad|ads|demo|preview|mock-?up|ai agent|receptionist|version of your|tool (?:that|which|to)|app|bot)\b/i],
+    ["video_pitch", 0, 1, null, /\b(?:recorded|made|put together) (?:a |you a )?(?:quick |short |personal(?:i[sz]ed)? )?(?:video|loom) (?:explaining|showing|for you|for your)\b|\b(?:video|loom|walkthrough) (?:showing|explaining) (?:you )?(?:exactly )?(?:how|what) (?:i|we)(?:['\u2019]d| would| can| could| will) (?:do|help|get|fix|grow|improve|handle|set)\b/i],
+    ["follow_up_pitch", 0, 1, null, /\b(?:it['\u2019]s [a-z]+ again|sent (?:you )?a note through your|did you (?:see|get) (?:it|my (?:note|message))|interested in (?:the|my|our) offer)\b/i],
+    ["no_cost", 0, 1, null, /\b(?:no (?:cost|obligation|strings attached|upfront)|costs you nothing|(?:take|charge) no commission|(?:set (?:it|one|this) up|build it) for free|try (?:it |us )?free for \d+ days|try it (?:free )?for \d+ days|\d+[- ]day (?:free )?trial|cancel (?:at )?any ?time|a month and you can cancel)\b/i],
     ["crew_out", 0, 1, null, /\b(?:when|while) (?:your|the) (?:whole )?(?:crew|team|plumbers|techs?|guys|staff) (?:is|are) (?:all )?(?:out|busy)\b|\bout on (?:a )?(?:jobs?|calls?)\b/i],
     ["vendor_intro", 0, 1, null, /\b(?:introduce (?:our|my|myself|you to)|we (?:make|manufacture|supply|distribute) [a-z]|our (?:free )?(?:\w+ ){0,2}(?:pages?|platform|app|software|tool|network) (?:let|lets|help|helps|puts?|gets?)\b)/i],
-    ["seo", 0, 1, null, /\b(?:seo|search engine optimi[sz]ation|backlinks?|keywords?|first page of google|page one of google|google maps (?:ranking|results)|rank(?:ing|ed)? (?:higher|first|#\s?\d+|number one|on (?:page|google))|spot #\s?\d+|show up first|seen first|in front of (?:people|customers|buyers) (?:already )?searching|searching for what you (?:sell|offer))\b/i],
-    ["web_design", 0, 1, null, /\b(?:web ?(?:site )?(?:design|redesign|developer|development|refresh)|redesign (?:and refresh )?(?:your|their) (?:web)?sites?|look and feel|phone[- ]friendly|mobile[- ]friendly|phone-first|new version of your|(?:a|your) new website)\b/i],
-    ["phone_answering", 0, 1, null, /\b(?:receptionist|answering service|never miss (?:a|another) call|losing (?:calls|jobs|customers)|calls? to voicemail|who answers the (?:phone|next call)|answer the phone out on a job|discount (?:with a deadline|that runs out)|text them a (?:discount|coupon))\b/i],
-    ["growth", 0, 1, null, /\b(?:digital (?:marketing|growth|agency)|marketing (?:agency|services|company|partner)|growth partner|lead gen(?:eration)?|(?:more|new|qualified|exclusive) (?:leads|calls|jobs|clients)|social media (?:management|marketing)|reddit|your banner)\b/i],
-    ["reviews", 0, 1, null, /\b(?:(?:boost|increase|grow|get you more) (?:your )?(?:google )?(?:reviews|ratings?|stars)|reviews? (?:management|boost)|(?:only (?:has|have)|(?:has|have) only) \d+ reviews)\b/i],
-    ["money_offer", 0, 2, null, /\b(?:working capital|business (?:funding|loans?|line of credit)|family office|synergy|no equity|bank hoops|merchant (?:services|processing)|credit card processing)\b/i],
+    ["results_promise", 0, 1, null, /\b(?:do (?:the same|it|this) for you|i['\u2019]?m confident (?:i|we) can|within \d+ (?:days|weeks)\b[^.!?\n]{0,15}\bguaranteed?|guaranteed (?:results|rankings?|leads|calls)|or you don['\u2019]?t pay)\b/i],
+    ["trial_offer", 0, 1, null, /\b(?:so you can try it|try it (?:out )?on real|keep it or (?:leave it|not)|decide if you want to keep)\b/i],
+    ["vendor_pricing", 0, 1, null, /\bplans? (?:start(?:ing)? )?(?:from|at) (?:just )?\$\d/i],
+    ["company_offers", 0, 1, null, /\b(?:llc|inc|ltd|corp)\.? (?:offers|provides|specializes in|delivers)\b|\b(?:we|our (?:team|company|firm)) (?:also )?(?:provide|offer|deliver)s? (?:[\w&-]+,? ){0,8}services? (?:for your|to (?:contractors|businesses|companies))\b/i],
+    ["b2b_services", 0, 1, null, /\b(?:(?:quantity |material )?take-?offs?|estimating (?:and|services)|estimation (?:services|and)|shop drawings? (?:and|services)|drafting (?:services|support)|capability statement|freelance (?:writer|designer|developer|editor|photographer|videographer)|blog posts?|press releases?|thought leadership|writing projects?|franchising|franchised (?:more|over)|franchise (?:concepts?|opportunit(?:y|ies)|creator))\b/i],
+    ["seo", 0, 1, null, /\b(?:seo|search engine optimi[sz]ation|backlinks?|keywords?|first page of google|page one of google|google maps (?:ranking|results)|rank(?:ing|ed)? (?:higher|first|#\s?\d+|number one|on (?:page|google))|spot #\s?\d+|show up first|seen first|(?:in|into|to) the top (?:3|three|5|five|10|ten)|top (?:3|three|5|five|10|ten) (?:google|search|map)|position #\s?\d+|not (?:currently )?(?:showing up|ranking|appearing) (?:in|on) (?:the )?(?:top|google|search|maps|first page)|map pack|local pack|in front of (?:people|customers|buyers) (?:already )?searching|searching for what you (?:sell|offer))\b/i],
+    ["web_design", 0, 1, null, /\b(?:web ?(?:site )?(?:design|redesign|developer|development|refresh)|redesign (?:and refresh )?(?:your|their) (?:web)?sites?|look and feel|phone[- ]friendly|mobile[- ]friendly|phone-first|new version of your|(?:a|your) new website|website services)\b/i],
+    ["phone_answering", 0, 1, null, /\b(?:receptionist|answering service|never miss (?:a|another) call|losing (?:calls|jobs|customers)|calls? to voicemail|who answers the (?:phone|next call)|handles? (?:a|every|each|your) call(?:ers?|s)?|answer the phone out on a job|discount (?:with a deadline|that runs out)|text them a (?:discount|coupon))\b/i],
+    ["growth", 0, 1, null, /\b(?:digital (?:marketing|growth|agency)|marketing (?:agency|services|company|partner)|growth partner|lead gen(?:eration)?|(?:more|new|qualified|exclusive) (?:leads|calls|jobs|clients)|social media (?:management|marketing)|reddit|your banner|high-intent|(?:find|get|win|bring|land|attract|discover|reach) (?:you )?(?:new|more|potential) customers|find leads|track competitors)\b/i],
+    ["reviews", 0, 1, null, /\b(?:(?:boost|increase|grow|get you more) (?:your )?(?:google )?(?:reviews|ratings?|stars)|reviews? (?:management|boost)|(?:only (?:has|have)|(?:has|have) only) \d+ reviews|despite having \d+ (?:positive )?reviews|rating suppression|review signals|higher-rated competitors?)\b/i],
+    ["money_offer", 0, 2, null, /\b(?:working capital|business (?:funding|loans?|line of credit)|family office|synergy|no equity|bank hoops|merchant (?:services|processing)|credit card processing|qualif(?:y|ies) for up to \$[\d,.]+[km]? (?:on|in) (?:a |an )?(?:line of credit|funding|financing|capital|loan)|not credit score|won['\u2019]?t (?:touch|affect|impact|hurt) your credit)\b/i],
     ["money", 0, 1, null, /\bprivate (?:group|equity|investors?|credit)\b/i],
     ["investor_pitch", 0, 2, null, /\b(?:backing|invest(?:ing)? in|fund(?:ing)?) (?:\w+ ){0,3}(?:contractors|businesses|companies|owners|operators)\b|\bback [^.!?]{0,40}\bprivately\b/i],
     ["admin_help", 0, 1, null, /\b(?:virtual (?:assistant|team|hand)|trained va|crm|automat(?:e|ing) (?:parts of )?your|admin(?:istrative)? (?:work|tasks|help)|paperwork)\b/i],
-    ["listing_scam", 0, 2, null, /\b(?:claim your (?:free )?(?:listing|profile|page)|listing on [a-z0-9-]+\.(?:com|net|org|io|co)|business award|award (?:candidate|winner|nominee)|requesting (?:landscapers|plumbers|contractors|pros) to quote|per accepted hour|first-person video)\b/i],
+    ["listing_scam", 0, 2, null, /\b(?:claim your (?:free )?(?:listing|profile|page)|add your business (?:to (?:it|our (?:directory|catalogue?|catalog|listings?|site|website|platform))|yourself)|listing on [a-z0-9-]+\.(?:com|net|org|io|co)|business award|award (?:candidate|winner|nominee)|requesting (?:landscapers|plumbers|contractors|pros) to quote|per accepted hour|first-person video)\b/i],
     ["link", 0, 1, "weak", /(?:https?:\/\/|www\.)[a-z0-9]|(?:^|[\s(])[a-z0-9-]{2,}\.(?:com|net|io|co|ai|pro|org|site)\b/i],
     ["business_name", 1, 1, null, /\b(?:marketing|media|digital|seo|promotions?|sites|solutions|agency|studio|labs?|consulting|software|systems|growth|leads|web|team)\b/i],
   ];
